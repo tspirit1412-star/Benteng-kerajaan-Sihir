@@ -382,6 +382,35 @@ html { scrollbar-gutter: stable; }
 .ttl-user { position: fixed; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(10,12,36,.65); border: 1px solid rgba(226,179,71,.4); font-size: 13px; font-weight: 700; color: #e9e2c6; max-width: 60vw; }
 .ttl-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet .ttl-user .btn { font-size: 13px; padding: 6px 12px; min-height: 32px; }
+
+/* ---------- Pilih murid: kartu mendatar ringkas, 3 kolom x 2 baris, muat satu layar tanpa gulir ---------- */
+body:not(.mland) .choice-in:has(.heropick) { max-width: 1060px; gap: 10px; }
+body:not(.mland) .pcards.heropick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+body:not(.mland) .heropick .pcard { position: relative; flex-direction: row; align-items: flex-start; text-align: left; gap: 12px; padding: 12px 14px !important; }
+body:not(.mland) .heropick .pcard .big { flex: none; font-size: 32px; }
+body:not(.mland) .heropick .pcard br { display: none; }
+body:not(.mland) .heropick .pcard > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body:not(.mland) .heropick .pcard .nm { font-size: 18px; line-height: 1.1; padding-right: 64px; }
+body:not(.mland) .heropick .pcard .tt { font-size: 12px; }
+body:not(.mland) .heropick .pcard .ds { font-size: 13px; line-height: 1.4; margin-top: 2px; }
+body:not(.mland) .heropick .pcard .gtag { align-self: flex-start; margin-top: 4px; }
+body:not(.mland) .heropick .pcard.sel::after { position: absolute; top: 10px; right: 12px; font-size: 11px; }
+@media (max-width: 760px) { body:not(.mland) .pcards.heropick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { body:not(.mland) .pcards.heropick { grid-template-columns: 1fr; } }
+/* Bila layar masih terlalu pendek, huruf & potret dikecilkan bertahap (diatur fitChoice) */
+body:not(.mland) .choice.t1 { padding-block: 10px; }
+body:not(.mland) .choice.t1 .choice-in { gap: 6px; }
+body:not(.mland) .choice.t1 .choice-in h2 { font-size: clamp(20px, 3.4vw, 26px); }
+body:not(.mland) .choice.t1 .heropick .pcard { padding: 8px 10px !important; gap: 8px; }
+body:not(.mland) .choice.t1 .heropick .pcard .big { font-size: 26px; }
+body:not(.mland) .choice.t1 .heropick .pcard .nm { font-size: 16px; }
+body:not(.mland) .choice.t1 .heropick .pcard .ds { font-size: 12px; line-height: 1.32; }
+body:not(.mland) .choice.t1 .pairrow { padding-block: 3px; }
+body:not(.mland) .choice.t2 .choice-in .eyebrow { display: none; }
+body:not(.mland) .choice.t2 .heropick .pcard .big { font-size: 22px; }
+body:not(.mland) .choice.t2 .heropick .pcard .ds { font-size: 11px; line-height: 1.28; }
+body:not(.mland) .choice.t2 .heropick .pcard .tt { display: none; }
+body:not(.mland) .choice.t2 .small { font-size: 12px; }
 /* ---------- Dialog cerita ---------- */
 .talk { position: fixed; inset: 0; z-index: 35; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(180deg, rgba(4,6,20,.3), rgba(4,6,20,.85));
   padding: 16px max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
@@ -4216,7 +4245,7 @@ function showHeroPick() {
   const back0 = $('btnHeroBack');
   back0.hidden = false; back0.textContent = '← Kembali';
   back0.onclick = () => { $('choice').hidden = true; S.choosing = false; S.phase = 'intro'; showScreen('intro'); }; // kembali ke peta wilayah untuk mengganti stage
-  box.className = 'pcards'; box.innerHTML = '';
+  box.className = 'pcards heropick'; box.innerHTML = '';
   const sync = () => {
     box.querySelectorAll('.pcard').forEach(b => b.classList.toggle('sel', sel.includes(b.dataset.k)));
     go.disabled = sel.length !== CONFIG.heroCount;
@@ -4239,13 +4268,22 @@ function showHeroPick() {
   go.onclick = () => { if (sel.length === CONFIG.heroCount) showPairing(sel.slice()); };
   sync();
   $('choice').hidden = false;
+  fitChoice();
   go.focus();
 }
+// Pastikan layar pilihan muat tanpa gulir: kecilkan bertahap (t1, t2) bila isinya lebih tinggi dari layar
+function fitChoice() {
+  const c = $('choice');
+  c.classList.remove('t1', 't2');
+  if (c.hidden) return;
+  for (const k of ['t1', 't2']) { if (c.scrollHeight <= c.clientHeight + 1) break; c.classList.add(k); }
+}
+window.addEventListener('resize', () => { if (!$('choice').hidden) fitChoice(); });
 function showPairing(heroes) {
   const box = $('pcards'), go = $('btnHeroGo'), back = $('btnHeroBack'), pairs = defaultPairs(heroes);
   $('choiceHead').textContent = 'Pasangkan hero dengan menara';
   $('choiceNote').textContent = 'Tiap hero memimpin 1 sampai ' + CONFIG.maxTowersPerHero + ' jenis menara. Menara tanpa pasangan tetap bisa dibangun, tapi tidak mengisi mana.';
-  box.className = 'pairs'; box.innerHTML = '';
+  box.className = 'pairs'; box.innerHTML = ''; requestAnimationFrame(fitChoice);
   const cnt = k => Object.values(pairs).filter(v => v === k).length;
   const sum = document.createElement('div'); sum.className = 'pairsum';
   const sync = () => {
