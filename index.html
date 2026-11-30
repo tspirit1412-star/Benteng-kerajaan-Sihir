@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Benteng Kerajaan Sihir</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b1030">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="screen-orientation" content="landscape">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Tata letak: papan permainan besar di kiri, panel menara di kanan (di HP ditumpuk ke bawah).
@@ -390,6 +397,144 @@ html { scrollbar-gutter: stable; }
 .talk-acts .cnt { margin-right: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .talk-face { width: 60px; height: 60px; } .talk-text { font-size: 15px; } .talk-box { gap: 10px; padding: 12px; } }
 @media (prefers-reduced-motion: reduce) { .ttl-art .kr, .talk-box { animation: none; } }
+/* =====================================================================
+   HP MENDATAR (landscape, tinggi layar <= 540px): semua fitur muat dalam satu layar tanpa digulir.
+   Kolom kiri hero | papan permainan | kolom kanan kendali wave, menara, kartu.
+   ===================================================================== */
+body.mland { height: 100dvh; overflow: hidden; padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); font-size: 12px; }
+.mland .app { height: 100%; max-width: none; gap: 4px; }
+.mland .topbar { flex-wrap: nowrap; gap: 6px; min-height: 34px; }
+.mland .brand { display: none; }
+.mland .stats { flex-wrap: nowrap; gap: 4px; margin-right: auto; min-width: 0; overflow: hidden; }
+.mland .chip { padding: 3px 8px; font-size: 12px; gap: 4px; white-space: nowrap; }
+.mland .chip .lbl { display: none; }
+.mland .chip:nth-child(4) .lbl { display: inline; font-size: 9px; }
+.mland .chip:nth-child(5) { display: none; }
+.mland .tools { gap: 4px; flex: none; }
+.mland .tools .btn { width: 36px; min-height: 34px; padding: 0; font-size: 0; display: grid; place-items: center; } /* ikon saja */
+.mland .tools .btn::before { content: attr(data-ic); font-size: 16px; line-height: 1; }
+.mland .heroes { order: 0; display: flex; flex-direction: column; } .mland .board, .mland .panel { order: 0; } /* batalkan urutan tumpuk layar sempit */
+.mland .layout { flex: 1; min-height: 0; grid-template-columns: 70px auto minmax(124px, 1fr); gap: 6px; align-items: stretch; }
+.mland .board { gap: 0; justify-content: center; min-height: 0; }
+.mland .board-wrap { margin: 0; min-width: 0; max-width: none; height: auto; border-radius: 8px;
+  width: min(calc((100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 14 / 9), calc(100vw - 214px - 2 * max(6px, env(safe-area-inset-left, 0px)))); }
+/* Kolom hero */
+.mland .heroes { gap: 4px; overflow-y: auto; min-height: 0; scrollbar-width: none; }
+.mland .heroes h2, .mland .hero .ht, .mland .hero .tws, .mland .combo small { display: none; }
+.mland .hero { padding: 4px 3px 5px; gap: 2px; border-radius: 9px; border-width: 1.5px; }
+.mland .hero .face { width: 36px; height: 36px; font-size: 20px; border-width: 1.5px; }
+.mland .hero .hn { font-size: 11px; }
+.mland .hero .mana { height: 6px; }
+.mland .hero .st { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (max-height: 370px) { .mland .hero .face { width: 28px; height: 28px; } .mland .hero { padding: 3px 2px 4px; } .mland .hero .hn { font-size: 10px; } }
+.mland .combo { padding: 5px 3px; font-size: 10px; border-radius: 9px; border-width: 1.5px; }
+/* Kolom kanan */
+.mland .panel { padding: 6px; gap: 6px; overflow-y: auto; min-height: 0; border-radius: 8px; scrollbar-width: thin; }
+.mland .panel h2 { display: none; }
+.mland .controls { gap: 4px; }
+.mland .controls .btn { min-height: 32px; padding: 4px 6px; font-size: 12px; }
+.mland #btnWave { flex: 1 1 100%; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mland #btnSpeed { flex: none; min-width: 36px; }
+.mland #btnAuto { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.mland .preview { margin-left: 0; gap: 3px; flex: 1 1 100%; }
+.mland .preview .ttl { font-size: 9px; flex: 1 1 100%; letter-spacing: .04em; }
+@media (max-height: 340px) { .mland .preview .ttl { display: none; } .mland .controls .btn { min-height: 28px; } .mland .card .ic img, .mland .card .ic canvas { height: 22px; } }
+.mland .pv { font-size: 10px; padding: 1px 5px 1px 1px; }
+.mland .pv canvas { width: 18px; height: 18px; }
+.mland .heavy { font-size: 8px; padding: 2px 5px; }
+.mland .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.mland .card { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 0; padding: 3px 2px; border-radius: 7px; }
+.mland .card .ic { grid-row: auto; font-size: 18px; line-height: 1; }
+.mland .card .ic img, .mland .card .ic canvas { height: 26px; width: auto; }
+.mland .card .ds, .mland .card .nm > span:first-child { display: none; }
+.mland .card .nm { font-size: 10px; justify-content: center; }
+.mland .card .own { width: 16px; height: 16px; top: -4px; right: -4px; border-width: 1px; }
+.mland .cardbar.under { margin-top: 0; padding: 4px; gap: 4px; flex-wrap: nowrap; border-radius: 8px; }
+.mland .cardbar.under h2 { display: none; }
+.mland .cardbar.under .kcard { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 2px 4px; font-size: 10px; gap: 2px; }
+.mland .kcard > span { flex: none; max-width: 1.35em; overflow: hidden; white-space: nowrap; font-size: 14px; } /* ikon kartu saja */
+.mland .bosspanel { font-size: 10px; padding: 5px; }
+.mland .popup { width: 170px; padding: 6px; font-size: 11px; }
+.mland .popup h3 { font-size: 12px; }
+.mland .toast { font-size: 12px; bottom: 6px; }
+.mland .banner { font-size: 26px; }
+/* Layar menu dalam posisi mendatar */
+.mland .overlay { padding: 8px; }
+.mland .sheet { gap: 8px; }
+.mland .sheet h1 { font-size: 34px; }
+.mland .sheet .btn { font-size: 15px; padding: 9px 22px; }
+.mland .sheet.title { min-height: auto; gap: 6px; }
+.mland .sheet h1.logo { font-size: 42px; }
+.mland .sheet .tagline { font-size: 15px; }
+.mland .sheet .btn.big { margin-top: 6px; font-size: 19px; padding: 8px 30px; }
+.mland .sheet.title .acts2 .btn { font-size: 13px; padding: 8px 14px; }
+.mland .sheet.peta { gap: 6px; }
+.mland .peta-head .btn { font-size: 13px; padding: 6px 12px; }
+.mland .peta-head h1 { font-size: 20px; }
+.mland .peta-wrap { grid-template-columns: auto minmax(200px, 1fr); gap: 8px; }
+.mland .peta-map { height: calc(100dvh - 72px); width: auto; max-width: 62vw; }
+.mland .peta-side { max-height: calc(100dvh - 72px); overflow-y: auto; padding: 10px; gap: 6px; }
+.mland .peta-side .thumb { display: none; }
+.mland .peta-side h2 { font-size: 19px; }
+.mland .sheet .peta-side p { font-size: 12px; }
+.mland .sheet .peta-side .go { font-size: 17px; padding: 8px; }
+.mland .choice { padding: 8px; }
+.mland .choice-in { gap: 8px; }
+.mland .choice-in h2 { font-size: 19px; margin: 0; }
+.mland .pcards { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.mland .pcard { padding: 6px 4px !important; gap: 3px; }
+.mland .pcard .big { font-size: 28px; }
+.mland .pcard .nm { font-size: 15px; }
+.mland .pcard.sel::after { font-size: 11px; }
+.mland .choice-in { max-width: 760px; }
+.mland .pairsum span { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.mland .pairsum small { display: inline; }
+@media (max-height: 370px) {
+  .mland .choice { padding: 4px 8px; }
+  .mland .choice-in { gap: 5px; }
+  .mland .choice-in h2 { font-size: 16px; }
+  .mland .choice .eyebrow, .mland #choiceNote { display: none; }
+  .mland .pcard .big { font-size: 21px; }
+  .mland .pcard .nm { font-size: 13px; }
+  .mland .pcard .tt, .mland .gtag { font-size: 10px; }
+  .mland .pairbtn { min-height: 24px; }
+  .mland .pairrow .tn img { height: 20px; }
+}
+.mland .pcard .ds { display: none; }
+.mland .pairs { gap: 3px; }
+.mland .pairrow { padding: 2px 6px; gap: 4px; }
+.mland .pairrow .tn { font-size: 12px; gap: 6px; }
+.mland .pairsum { gap: 6px; }
+.mland .pairsum span { padding: 3px; font-size: 11px; }
+.mland .choice .eyebrow { font-size: 10px; }
+.mland .choice .small { font-size: 11px; margin: 0; }
+.mland #btnHeroGo, .mland #btnHeroBack { font-size: 14px; padding: 7px 18px; min-height: 34px; }
+.mland .pairrow .tn img { height: 24px; }
+.mland .pairrow .tn small { display: none; }
+.mland .pairbtn { min-height: 26px; padding: 2px; font-size: 11px; }
+.mland .gate { padding: 8px; }
+.mland .gate-box { padding: 14px 18px; gap: 8px; }
+.mland .gate-box h1 { font-size: 24px; }
+.mland .gate-box .eyebrow, .mland #gate .gnote:last-child { display: none; }
+.mland .gate input { padding: 8px 10px; }
+.mland .gate .btn { min-height: 40px; }
+.mland .talk-box { margin-bottom: 0; padding: 10px; }
+.mland .talk-face { width: 64px; height: 64px; }
+.mland .talk-face.big { width: 84px; height: 84px; }
+.mland .talk-text { font-size: 14px; min-height: 0; }
+/* Ajakan memutar HP saat dipegang tegak (kecuali di layar login, agar mengetik lebih mudah) */
+.rotate { display: none; }
+@media (orientation: portrait) and (max-width: 540px) and (hover: none) {
+  body:not(.gate-on) .rotate { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+    background: radial-gradient(ellipse at 50% 30%, #1d2a5c 0%, #0b1030 60%, #05071a 100%); }
+}
+.rotate h2 { margin: 0; font-family: var(--display); font-size: 26px; color: #f6cf5f; }
+.rotate p { margin: 0; max-width: 32ch; line-height: 1.55; color: var(--muted); font-size: 15px; }
+.rot-ic { width: 70px; height: 112px; border: 4px solid #f6cf5f; border-radius: 14px; position: relative; animation: putar 2.2s ease-in-out infinite; }
+.rot-ic::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #f6cf5f; }
+@keyframes putar { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@media (prefers-reduced-motion: reduce) { .rot-ic { animation: none; transform: rotate(-90deg); } }
+
 .choice, .overlay { display: flex; } .choice-in, .overlay > .sheet { margin: auto; }
 
 /* ---------- Galeri monster ---------- */
@@ -428,6 +573,7 @@ html { scrollbar-gutter: stable; }
       <button class="btn" id="btnPause" type="button" aria-label="Jeda">⏸ Jeda</button>
       <button class="btn" id="btnSound" type="button" aria-label="Suara">🔊 Suara</button>
       <button class="btn" id="btnGal" type="button" aria-label="Galeri monster">👹 Monster</button>
+      <button class="btn" id="btnFull" type="button" aria-label="Layar penuh" hidden>⛶ Layar penuh</button>
     </div>
   </header>
 
@@ -480,6 +626,14 @@ html { scrollbar-gutter: stable; }
     <div class="pcards" id="kpCards"></div>
     <p class="small" id="kpNote"></p>
   </div>
+</div>
+
+<!-- ===== Ajakan memutar HP ke posisi mendatar ===== -->
+<div class="rotate" id="rotate" role="dialog" aria-label="Putar HP">
+  <div class="rot-ic" aria-hidden="true"></div>
+  <h2>Putar HP ke posisi mendatar</h2>
+  <p>Benteng Kerajaan Sihir dimainkan dalam posisi mendatar agar papan, hero, dan menara muat dalam satu layar.</p>
+  <button type="button" class="btn primary" id="btnRotate" hidden>⛶ Main layar penuh mendatar</button>
 </div>
 
 <!-- ===== Login pemain uji coba ===== -->
@@ -5062,6 +5216,46 @@ function startLogin() {
   });
 }
 startLogin();
+
+/* =====================================================================
+   12. HP MENDATAR: tata letak satu layar & layar penuh terkunci landscape
+   ===================================================================== */
+const MLAND = matchMedia('(orientation: landscape) and (max-height: 540px)');
+const IS_PHONE = matchMedia('(hover: none)').matches && Math.min(screen.width, screen.height) <= 540;
+const CAN_FULL = !!(document.documentElement.requestFullscreen && document.fullscreenEnabled);
+function applyMobileLayout() {
+  const on = MLAND.matches, panel = document.querySelector('.panel'), board = document.querySelector('.board');
+  const ctr = document.querySelector('.controls'), cbb = $('cardBarBox');
+  document.body.classList.toggle('mland', on);
+  if (on && ctr.parentElement !== panel) { panel.prepend(ctr); panel.appendChild(cbb); } // kendali wave & kartu pindah ke kolom kanan
+  else if (!on && ctr.parentElement !== board) { board.appendChild(ctr); board.appendChild(cbb); }
+  hidePopup(); lastSize = ''; resize();
+}
+MLAND.addEventListener('change', applyMobileLayout);
+// Tombol bar atas tampil sebagai ikon saja di HP mendatar: simpan ikon pertama dari teksnya (ikut berubah, mis. Jeda/Lanjut)
+function syncToolIcons() { for (const b of document.querySelectorAll('.tools .btn')) { const t = Array.from(b.textContent.trim()); b.dataset.ic = t[0] + (t[1] === '\uFE0F' ? t[1] : ''); } }
+new MutationObserver(syncToolIcons).observe(document.querySelector('.tools'), { subtree: true, childList: true, characterData: true });
+syncToolIcons();
+applyMobileLayout();
+// Layar penuh + kunci posisi mendatar (Android/Chrome; iPhone memakai ajakan memutar HP)
+function goLandscape() {
+  if (!IS_PHONE || !CAN_FULL || document.fullscreenElement) return;
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null)
+    .catch(() => {});
+}
+function syncFullBtn() { $('btnFull').hidden = !(IS_PHONE && CAN_FULL) || !!document.fullscreenElement; }
+document.addEventListener('fullscreenchange', syncFullBtn); syncFullBtn();
+$('btnFull').addEventListener('click', goLandscape);
+$('btnRotate').hidden = !(IS_PHONE && CAN_FULL);
+$('btnRotate').addEventListener('click', goLandscape);
+// Mulai bertempur otomatis masuk layar penuh mendatar
+const mlStartMap = startMap, mlStartEndless = startEndless;
+startMap = function (i) { goLandscape(); mlStartMap(i); };
+startEndless = function (i) { goLandscape(); mlStartEndless(i); };
+// Saat layar login tampil, HP boleh tegak (lebih mudah mengetik)
+new MutationObserver(() => document.body.classList.toggle('gate-on', !$('gate').hidden)).observe($('gate'), { attributes: true, attributeFilter: ['hidden'] });
+document.body.classList.toggle('gate-on', !$('gate').hidden);
 requestAnimationFrame(frame);
 // Render model 3D menjadi sprite setelah layar pertama tampil
 setTimeout(() => { buildSprites(); renderCards(); updateCards(); renderPreview(); }, 30);
